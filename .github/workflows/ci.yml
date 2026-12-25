@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: read
-  models: read
 
 jobs:
   test-and-build:
@@ -40,7 +39,7 @@ jobs:
       - name: AI explains the findings
         if: always()
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GOOGLEKEY: ${{ secrets.GOOGLEKEY }}
         run: python ai_explain.py
 
       - name: Trivy gate (fails on HIGH or CRITICAL)
