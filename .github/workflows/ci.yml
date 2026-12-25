@@ -39,7 +39,7 @@ jobs:
       - name: AI explains the findings
         if: always()
         env:
-          GOOGLEKEY: ${{ secrets.GOOGLEKEY }}
+          GEMINI_API_KEY: ${{ secrets.GOOGLEKEY }}
         run: python ai_explain.py
 
       - name: Trivy gate (fails on HIGH or CRITICAL)
