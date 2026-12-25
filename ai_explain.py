@@ -3,7 +3,7 @@ import os
 import urllib.error
 import urllib.request
 
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.1-flash-lite")
 API_URL = (
     "https://generativelanguage.googleapis.com/v1beta/models/"
     + MODEL + ":generateContent"
@@ -26,7 +26,7 @@ def load_findings(path="trivy.json"):
                 "severity": v.get("Severity"),
                 "title": v.get("Title"),
             })
-    return findings[:20]
+    return findings[:10]
 
 
 def ask_model(findings):
@@ -46,7 +46,7 @@ def ask_model(findings):
         },
     )
     try:
-        with urllib.request.urlopen(req, timeout=90) as response:
+        with urllib.request.urlopen(req, timeout=200) as response:
             status = response.status
             raw = response.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as error:
