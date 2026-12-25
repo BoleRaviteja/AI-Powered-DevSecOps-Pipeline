@@ -1,5 +1,6 @@
 import json
 import os
+import urllib.error
 import urllib.request
 
 API_URL = "https://models.github.ai/inference/chat/completions"
@@ -44,10 +45,21 @@ def ask_model(findings):
         headers={
             "Authorization": "Bearer " + os.environ["GITHUB_TOKEN"],
             "Content-Type": "application/json",
+            "Accept": "application/json",
         },
     )
-    with urllib.request.urlopen(req, timeout=60) as response:
-        return json.load(response)["choices"][0]["message"]["content"]
+    try:
+        with urllib.request.urlopen(req, timeout=60) as response:
+            status = response.status
+            raw = response.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as error:
+        status = error.code
+        raw = error.read().decode("utf-8", errors="replace")
+    print("HTTP status:", status)
+    print("Raw reply (first 500 chars):", raw[:500])
+    if status != 200:
+        return "GitHub Models returned HTTP " + str(status) + ": " + raw[:300]
+    return json.loads(raw)["choices"][0]["message"]["content"]
 
 
 def main():
